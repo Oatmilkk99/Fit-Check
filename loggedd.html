@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Fit-Check | Log in</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+body{font-family:"DM Sans",system-ui,sans-serif;color:#3d1f2e}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em}
+.field{width:100%;border:2px solid #FDE6ED;background:#fff;border-radius:14px;padding:.75rem 1rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:#EC3F7C;box-shadow:0 0 0 4px #FFD0DC}
+.btn{background:#EC3F7C;color:#fff;font-weight:600;border-radius:14px;padding:.75rem 1.25rem;transition:transform .12s,background .12s}
+.btn:hover{background:#D82D69}.btn:active{transform:scale(.97)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #FF5C89;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s ease both}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body class="min-h-screen grid place-items-center p-6 bg-[#FFE3EA]">
+<main class="rise w-full max-w-sm bg-[#FFF8FA] rounded-[28px] p-8 shadow-[0_20px_50px_-20px_#EC3F7C40]">
+	<div class="mx-auto -mt-16 mb-4 w-20 h-20 rounded-full bg-[#EC3F7C] text-white grid place-items-center ring-8 ring-[#FFE3EA]">
+		<i class="fa fa-person-running text-3xl" aria-hidden="true"></i>
+	</div>
+	<p class="display text-center font-bold text-[#EC3F7C]">Fit-Check</p>
+	<h1 class="text-3xl font-bold text-center">Welcome back</h1>
+	<p class="text-center text-[#895870] mb-6">Log in to see how your last run went.</p>
+	<form class="flex flex-col gap-3" method="POST">
+		<input type="email" name="email" class="field" placeholder="Email" autocomplete="email" required>
+		<input id="youshouldseeme" type="password" name="password" class="field" placeholder="Password" autocomplete="current-password" required>
+		<label class="flex items-center gap-2 text-sm text-[#895870] cursor-pointer">
+			<input id="nahhyoushouldseeme" type="checkbox" class="accent-[#EC3F7C] size-4"> Show password
+		</label>
+		<button class="btn mt-2">Log in</button>
+	</form>
+	<p class="text-center text-sm mt-6">No account? <a class="text-[#EC3F7C] font-semibold underline underline-offset-2" href="/signup">Sign up</a></p>
+</main>
+<script src="{{url_for('static',filename='login.js')}}"></script>
+</body>
+</html>
