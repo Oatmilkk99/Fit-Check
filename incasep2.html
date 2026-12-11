@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Fit-Check | Workout</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--text)}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em}
+.field{width:100%;border:2px solid var(--soft);background:#fff;border-radius:14px;padding:.75rem 1rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--ring)}
+.btn{background:var(--primary);color:#fff;font-weight:600;border-radius:14px;padding:.75rem 1.25rem;transition:transform .12s,background .12s}
+.btn:hover{background:var(--primary-dark)}.btn:active{transform:scale(.97)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--primary-light);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s ease both}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.8.0/chart.min.js" integrity="sha512-sW/w8s4RWTdFFSduOTGtk4isV1+190E/GghVffMA9XczdJ2MDzSzLEubKAs5h0wzgSJOQTRYyaz73L3d6RtJSg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+.card{background:#fff;border-radius:24px;padding:1.5rem;box-shadow:0 14px 34px -22px color-mix(in srgb,var(--primary) 53%,transparent)}
+dialog{border:0;border-radius:24px;padding:0;width:min(92vw,28rem);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:color-mix(in srgb,var(--text) 40%,transparent);backdrop-filter:blur(3px)}
+.tab[aria-selected=true]{background:var(--primary);color:#fff}
+button:focus-visible{outline:3px solid var(--primary-light);outline-offset:2px}
+.theme-spectrum{-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;cursor:pointer;
+	background:linear-gradient(to right,hsl(0 85% 55%),hsl(60 85% 50%),hsl(120 70% 45%),hsl(180 80% 42%),hsl(240 80% 60%),hsl(300 75% 55%),hsl(360 85% 55%))}
+.theme-spectrum::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 6px #0003}
+.theme-spectrum::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 6px #0003}
+</style>
+</head>
+<body class="min-h-screen bg-(--surface)">
+
+<nav class="sticky top-0 z-[1000] bg-(--bg)/90 backdrop-blur border-b-2 border-(--soft)">
+	<div class="max-w-5xl mx-auto flex items-center justify-between px-5 py-3">
+		<a href="/" class="display flex items-center gap-2 text-xl font-bold">
+			<span class="grid place-items-center size-9 rounded-full bg-(--primary) text-white"><i class="fa fa-person-running text-sm" aria-hidden="true"></i></span>
+			Fit-Check
+		</a>
+		<div class="flex items-center gap-2 text-sm font-semibold">
+			<div class="relative">
+				<button type="button" id="themeBtn" aria-expanded="false" aria-controls="themePanel" class="px-3 py-2 rounded-xl hover:bg-white/60"><i class="fa fa-palette mr-1" aria-hidden="true"></i>Theme</button>
+				<div id="themePanel" hidden class="absolute right-0 mt-2 w-64 bg-white rounded-3xl p-4 border-2 border-(--soft) shadow-[0_20px_40px_-20px_var(--shadow)] text-left">
+					<p class="display font-semibold mb-3">Color scheme</p>
+					<div id="themeGrid" role="radiogroup" aria-label="Preset colors" class="grid grid-cols-3 gap-2 mb-4"></div>
+					<label for="themeHue" class="block text-xs text-(--muted) mb-2">Or slide to any color</label>
+					<input id="themeHue" type="range" min="0" max="360" step="1" class="theme-spectrum w-full">
+					<button type="button" id="themeReset" class="mt-3 text-xs underline text-(--muted)">Reset to default</button>
+				</div>
+			</div>
+			<button type="button" data-open="help" class="px-3 py-2 rounded-xl hover:bg-white/60"><i class="fa fa-circle-question mr-1" aria-hidden="true"></i>Help</button>
+			<button type="button" data-open="feedback" class="btn !py-2 !px-4 text-sm"><i class="fa fa-comment-dots mr-1" aria-hidden="true"></i>Feedback</button>
+			<span class="w-px h-6 bg-(--line) mx-1" aria-hidden="true"></span>
+			<p>Logged in as {{email}}</p>
+			<a href="/logout" class="px-3 py-2 rounded-xl border-2 border-(--primary) text-(--primary) hover:bg-(--primary) hover:text-white transition-colors"><i class="fa fa-right-from-bracket mr-1" aria-hidden="true"></i>Logout</a>
+		</div>
+	</div>
+</nav>
+
+<main class="max-w-5xl mx-auto px-5 pb-16">
+	<header class="rise text-center pt-10 pb-8">
+		<h1 class="text-5xl sm:text-6xl font-bold">Workout</h1>
+		<p class="font-medium text-(--muted) mt-2">Run, and we'll tell you how you did.</p>
+	</header>
+
+	<div class="grid gap-6 lg:grid-cols-2">
+		<!-- Route -->
+		<section class="card rise lg:row-span-2">
+			<h2 class="text-xl font-semibold mb-3">Plan your route</h2>
+			<div class="flex flex-col sm:flex-row gap-2 mb-4">
+				<input id="start_loc" class="field" placeholder="Starting point">
+				<input id="end_loc" class="field" placeholder="Finish point">
+				<button id="confirmed" class="btn">Confirm</button>
+			</div>
+			<section id="map" class="w-full h-[460px] rounded-2xl overflow-hidden border-2 border-(--soft)"></section>
+		</section>
+
+		<!-- Timer -->
+		<section class="card rise flex flex-col items-center text-center">
+			<h1 id="timer" class="display text-7xl font-bold tabular-nums text-(--primary)">00:00</h1>
+			<p class="text-(--muted) italic mt-2">Start the timer to begin your run</p>
+			<div class="flex gap-3 mt-5">
+				<button id="starting..." class="btn"><i class="fa fa-play mr-2" aria-hidden="true"></i>Start run</button>
+				<button id="ending..." class="btn !bg-(--soft) !text-(--muted) hover:!bg-(--ring)"><i class="fa fa-stop mr-2" aria-hidden="true"></i>End run</button>
+			</div>
+		</section>
+
+		<!-- Results -->
+		<section class="card rise flex flex-col items-center text-center">
+			<div id="progresscacol" class="w-[120px] h-[120px] bg-[conic-gradient(var(--primary-light)_0%,var(--track)_0)] rounded-full flex justify-center items-center">
+				<div class="w-[96px] h-[96px] bg-white rounded-full flex justify-center items-center">
+					<h1 id="qualityyy" class="text-2xl font-bold text-(--muted)">0%</h1>
+				</div>
+			</div>
+			<h3 id="howcha doin?" class="hidden text-xl font-semibold mt-4">Excellent run</h3>
+			<p id="pp" class="hidden text-(--muted) mt-1">Your run was very good, keep up the good work.</p>
+			<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 w-full">
+				<div class="bg-(--soft) rounded-2xl p-3"><h1 id="kilooo" class="display text-2xl font-bold">00</h1><p class="text-xs text-(--muted)">km</p></div>
+				<div class="bg-(--soft) rounded-2xl p-3"><h1 id="min/kmm" class="display text-2xl font-bold">00</h1><p class="text-xs text-(--muted)">min/km</p></div>
+				<div class="bg-(--soft) rounded-2xl p-3"><h1 id="stepzz" class="display text-2xl font-bold">00</h1><p class="text-xs text-(--muted)">steps</p></div>
+				<div class="bg-(--soft) rounded-2xl p-3"><h1 id="caloryyyss" class="display text-2xl font-bold">00</h1><p class="text-xs text-(--muted)">cal</p></div>
+			</div>
+		</section>
+
+		<!-- History -->
+		<section class="card rise lg:col-span-2">
+			<h3 class="text-xl font-semibold mb-3">Last three runs</h3>
+			<div class="max-w-2xl mx-auto"><canvas id="drawingg"></canvas></div>
+		</section>
+	</div>
+</main>
+
+<!-- Feedback & Help -->
+<dialog id="panel">
+	<div class="p-6">
+		<div class="flex items-center justify-between mb-4">
+			<div role="tablist" class="flex gap-1 bg-white rounded-2xl p-1 text-sm font-semibold">
+				<button role="tab" class="tab px-4 py-2 rounded-xl" data-tab="feedback" aria-selected="true">Feedback</button>
+				<button role="tab" class="tab px-4 py-2 rounded-xl" data-tab="help" aria-selected="false">Help</button>
+			</div>
+			<button type="button" id="closePanel" class="size-9 rounded-full hover:bg-white" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+		</div>
+		<form id="supportForm" class="flex flex-col gap-3">
+			<p id="supportIntro" class="text-(--muted) text-sm"></p>
+			<select id="topic" class="field"></select>
+			<textarea id="message" name="message" rows="5" class="field resize-none" required></textarea>
+			<button class="btn" id="sendBtn">Send</button>
+			<p id="status" role="status" class="text-sm text-center min-h-5"></p>
+		</form>
+	</div>
+</dialog>
+
+<script>
+(function(){
+	var panel=document.getElementById('panel'),form=document.getElementById('supportForm'),
+	    topic=document.getElementById('topic'),msg=document.getElementById('message'),
+	    intro=document.getElementById('supportIntro'),status=document.getElementById('status'),
+	    mode='feedback';
+	var cfg={
+		feedback:{intro:'Tell us what is working and what is not.',ph:'Share your thoughts…',
+			topics:['General feedback','Route and map','Timer','Run results','Idea for a feature']},
+		help:{intro:'Stuck? Describe the problem and we will reply by email.',ph:'What do you need help with?',
+			topics:['Map will not load','Timer problem','Results look wrong','Account','Something else']}
+	};
+	function setMode(m){
+		mode=m;var c=cfg[m];
+		intro.textContent=c.intro;msg.placeholder=c.ph;status.textContent='';
+		topic.innerHTML=c.topics.map(function(t){return '<option>'+t+'</option>'}).join('');
+		document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===m)});
+	}
+	document.querySelectorAll('[data-open]').forEach(function(b){
+		b.addEventListener('click',function(){setMode(b.dataset.open);panel.showModal();msg.focus();});
+	});
+	document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.tab)})});
+	document.getElementById('closePanel').addEventListener('click',function(){panel.close()});
+	panel.addEventListener('click',function(e){if(e.target===panel)panel.close()});
+	form.addEventListener('submit',function(e){
+		e.preventDefault();
+		var btn=document.getElementById('sendBtn');btn.disabled=true;status.textContent='Sending…';
+		fetch('/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
+			body:JSON.stringify({type:mode,topic:topic.value,message:msg.value})})
+		.then(function(r){if(!r.ok)throw 0;status.textContent=mode==='help'?'Sent. We will get back to you soon.':'Sent. Thanks for the feedback!';form.reset();topic.selectedIndex=0;})
+		.catch(function(){status.textContent='Could not send. Check your connection and try again.';})
+		.finally(function(){btn.disabled=false});
+	});
+	setMode('feedback');
+})();
+</script>
+
+<script>
+// Show the run message only after a run was started and then ended
+(function(){
+	var started=false,ended=false,
+	    title=document.getElementById('howcha doin?'),text=document.getElementById('pp');
+	function sync(){
+		var show=started&&ended;
+		title.classList.toggle('hidden',!show);
+		text.classList.toggle('hidden',!show);
+	}
+	document.getElementById('starting...').addEventListener('click',function(){started=true;ended=false;sync();});
+	document.getElementById('ending...').addEventListener('click',function(){if(started){ended=true;setTimeout(sync,0);}});
+	sync();
+})();
+</script>
+
+<script src="{{ url_for('static', filename='variables.js') }}"></script>
+<script src="{{ url_for('static', filename='workout.js') }}"></script>
+<script src="{{ url_for('static', filename='map.js') }}"></script>
+<script src="{{ url_for('static', filename='showchart.js') }}"></script>
+</body>
+</html>
