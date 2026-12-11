@@ -41,7 +41,7 @@ dialog::backdrop{background:#3d1f2e66;backdrop-filter:blur(3px)}
 			<button type="button" data-open="help" class="px-3 py-2 rounded-xl hover:bg-white/60"><i class="fa fa-circle-question mr-1" aria-hidden="true"></i>Help</button>
 			<button type="button" data-open="feedback" class="btn !py-2 !px-4 text-sm"><i class="fa fa-comment-dots mr-1" aria-hidden="true"></i>Feedback</button>
 			<span class="w-px h-6 bg-[#FBD3DF] mx-1" aria-hidden="true"></span>
-			<a href="/login" class="px-3 py-2 rounded-xl hover:bg-white/60"><i class="fa fa-right-to-bracket mr-1" aria-hidden="true"></i>Login</a>
+			<p>Logged in as {{email}}</p>
 			<a href="/logout" class="px-3 py-2 rounded-xl border-2 border-[#EC3F7C] text-[#EC3F7C] hover:bg-[#EC3F7C] hover:text-white transition-colors"><i class="fa fa-right-from-bracket mr-1" aria-hidden="true"></i>Logout</a>
 		</div>
 	</div>
@@ -110,7 +110,7 @@ dialog::backdrop{background:#3d1f2e66;backdrop-filter:blur(3px)}
 			</div>
 			<button type="button" id="closePanel" class="size-9 rounded-full hover:bg-white" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
 		</div>
-		<form method="post" action="/feedback" id="supportForm" class="flex flex-col gap-3">
+		<form id="supportForm" class="flex flex-col gap-3">
 			<p id="supportIntro" class="text-[#895870] text-sm"></p>
 			<select id="topic" class="field"></select>
 			<textarea id="message" name="message" rows="5" class="field resize-none" required></textarea>
